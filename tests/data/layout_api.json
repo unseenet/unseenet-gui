@@ -2787,6 +2787,9 @@
    }
   ]
  },
+ "GET /api/councils": {
+  "councils": []
+ },
  "GET /api/following": {
   "feeds": [
    {
@@ -8999,6 +9002,30 @@
     "name": "unseenet-node4",
     "operator": "ed25519:det5dxevwbk36eds2indrzlazyri3fq3bgdzw6kx4ems3o267sya",
     "source": "known"
+   }
+  ]
+ },
+ "GET /api/nodes/announced": {
+  "nodes": [
+   {
+    "address": "kvistenkvistenkvistenkvistenkvistenkvistenkvistenkviste.onion",
+    "addresses": [],
+    "carries": {
+     "groups": [
+      "alt.*",
+      "dk.*",
+      "!dk.politik.*"
+     ]
+    },
+    "carries_text": "alt.* and dk.*, except dk.politik.*; no pictures or files.",
+    "checked": null,
+    "checked_text": "Not checked yet: check it before you use it.",
+    "contact": "",
+    "date": "2026-12-30T10:00:00Z",
+    "key": "ed25519:kvistenkvistenkvistenkvistenkvistenkvistenkvistenkvis",
+    "name": "kvisten",
+    "operator": "",
+    "yours": false
    }
   ]
  },

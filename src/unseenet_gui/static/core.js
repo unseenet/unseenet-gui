@@ -220,7 +220,9 @@ async function loadState(st) {
   try { GUI = await api("GET", "/x/gui/state"); } catch (_) { /* the core's state is enough */ }
   const id = st.identity;
   const before = S.state && S.state.me && S.state.me.key;
-  S.state = { ...st, ...GUI, me: id ? { display: id.display, key: id.key, label: id.label, fp: GUI.fp || "" } : null };
+  // the nodes not answering yet come with "refreshed" events, not with the state: kept (unseenet#704)
+  const slow = st.slow || (S.state && S.state.slow) || [];
+  S.state = { ...st, ...GUI, slow, me: id ? { display: id.display, key: id.key, label: id.label, fp: GUI.fp || "" } : null };
   // another key now (a copy, restored words): nothing of the last one's ripening or pace (gui#262)
   if (before && id && id.key !== before) { S.ripening = null; ripeSamples = []; }
   if (st.ripening) setRipening(st.ripening, false);   // with "paused" from a core that has it (unseenet#337)
