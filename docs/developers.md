@@ -44,6 +44,7 @@ builds, and - inlined into one file - the browser build (unseenet-entrance).
 | `emoji.js` | the emoji picker and :shortcode: completion while typing (#21) |
 | `keys.js` | keys and the command palette's shortcuts |
 | `events.js` | events from the server |
+| `councils.js` | councils in people's words: Councils in the sidebar, a council's page, objecting, sponsoring, stepping down, signing a draft (UN-RFC 0054, 0061, #297) |
 | `start.js` | starting the page: kept last of these, so every function above exists |
 | `identity.js` | recovery words and copying an identity to another device (UN-RFC 0050, #142) |
 | `notify.js` | notifications when something new lands in For you (#126), from the core's /api/notifications |

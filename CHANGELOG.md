@@ -9,6 +9,18 @@ principles as [unseenet](https://github.com/unseenet/unseenet/blob/main/docs/dev
 
 ### Added
 
+- **Councils, in people's words** (#297, unseenet/unseenet#928). The councils that keep the
+  network's names and lists are under your groups as *Councils*, with the open hearings
+  counted, now that their own groups have left the group tree. A council's page says what
+  it keeps, who is in it and whether it is still in its founding period; what is being
+  decided, with how many objections would extend or stop it and who objected and why;
+  what was decided and what happened, each log entry once; what the members measured; who
+  wants to join; and a link to talk with the council. Anybody may object, after being told
+  it is public - a key not ripened enough is told why instead. Members sponsor shadows,
+  step down and sign a draft they were given, shown in plain words first; the founder asks
+  to admit a key. *Show raw* opens the articles themselves. Every sentence is the core's
+  (unseenet 0.8), so the terminal client says the same; with an older core nothing is shown.
+
 - **The Update button is on** (unseenet/unseenet#264). With a core that knows two products in a
   folder (unseenet 0.8), the status bar says *Unseenet graphical X is ready* when a signed build
   of this client is newer than this one, and on a stick or portable folder with it, *Update now*

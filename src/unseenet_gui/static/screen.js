@@ -18,6 +18,7 @@ async function loadSidebar() {
       api("GET", "/api/teams").catch(() => ({ teams: [] }))]);       // operator boxes (gui#299)
     S.sidebar = fromSidebar(d, st);
     markOperatorBoxes(S.sidebar, tm.teams);
+    loadCouncils();                                    // by itself, at most every 10 min (gui#297)
   }
   catch (err) { S.status = err.message; }
   if (!S.gid) {
@@ -38,6 +39,8 @@ const aborted = (err) => err && (err.name === "AbortError" || err.name === "Time
 
 // Show a group (or a chat, For you, the timeline), loading it, and remember where you were.
 async function openGroup(gid, rerender = true) {
+  if (gid !== S.rawCouncil) S.rawCouncil = null;     // Show raw lasts while you stay there
+  gid = councilRoute(gid);                           // a council opens as a council (gui#297)
   if (S.gid !== gid) { S.post = null; S.postAt = null; S.full = false; S.mobileReading = false; S.moreTools = false;
     S.showAll = null;                                 // Show all ends when you leave the view (0051 3)
     viewAbort.abort(); viewAbort = new AbortController(); }
@@ -82,6 +85,18 @@ function previewCut() {
 async function loadGroup() {
   if (!S.gid) return;
   const gid = S.gid;
+  if (gid === COUNCILS) {                             // the councils (gui#297)
+    S.data = { group: { id: gid, label: "Councils", view: "list" }, messages: [], write: {} };
+    await loadCouncils(true);
+    return;
+  }
+  if (gid.startsWith(COUNCIL)) {                      // one council, in people's words (gui#297)
+    const was = S.data && S.data.group && S.data.group.id === gid ? S.data.council : null;
+    S.data = { group: { id: gid, label: "Council", view: "list" }, messages: [], write: {}, council: was };
+    try { const c = await loadCouncil(gid.slice(COUNCIL.length)); if (S.gid === gid) S.data.council = c; }
+    catch (err) { if (!aborted(err) && S.gid === gid) S.data.error = err.message; }
+    return;
+  }
   if (gid === CHATS || gid === CONTACTS || gid === YOU || gid === PRIVATE) {   // drawn here (gui#172, #209, #248)
     S.data = { group: { id: gid, label: gid === CHATS ? "Private chats" : gid === YOU ? "You" : gid === PRIVATE ? "Private" : "Your contacts", view: "list" },
       messages: [], write: {} };
@@ -255,7 +270,9 @@ function youView() {
         own([sb.my_feed, "☰", "feed", openMyFeed]),
         own([sb.my_site, "▤", "site", openMySite]),
         sb.moderation ? row("To approve", "✓", openModeration, h("span", { class: "count", text: sb.moderation })) : null,
-        sb.name_requests ? row("Name requests", "@", openNames, h("span", { class: "count", text: sb.name_requests })) : null),
+        sb.name_requests ? row("Name requests", "@", openNames, h("span", { class: "count", text: sb.name_requests })) : null,
+        (S.councils || []).length ? row("Councils", "⚖", () => openGroup(COUNCILS),     // gui#297
+          openHearings() ? h("span", { class: "count", text: openHearings() }) : null) : null),
       h("h3", { class: "list-h", text: "Status" }),
       h("div", { class: "you-status" },
         h("div", { class: "st" }, h("span", { class: "dot" + (S.state.connected ? " ok" : "") }),
@@ -333,6 +350,7 @@ function sidebar() {
     filtering() ? null : sb ? peopleFollowedNav(sb, item) : null,
     filtering() ? null : sb ? treeHierarchies(sb).map(hier => hierarchyNav(hier, item)) :
       h("p", { class: "muted", text: "Loading your groups …" }),
+    filtering() ? null : councilsItem(),                 // the councils, in people's words (gui#297)
     sb && !sb.hierarchies.length && !(sb.people_followed || []).length ? h("div", { class: "nav" },
       h("p", { class: "muted", style: "margin:0 10px", text: "No groups yet." }),
       h("button", { class: "btn", onclick: openBrowse }, "Find groups", h("kbd", { text: "G" }))) : null),

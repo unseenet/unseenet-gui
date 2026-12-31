@@ -385,6 +385,8 @@ function mainArea() {
     return h("div", { class: "empty" }, h("h2", { text: "Pick a group" }),
       h("p", { text: "Your groups are on the left. Press G to find more on your node." }));
   }
+  if (S.gid === COUNCILS) return councilsView();       // the councils (gui#297)
+  if (String(S.gid).startsWith(COUNCIL)) return councilView();
   if (S.gid === CHATS) return chatsView();             // the list of private chats (gui#172)
   if (S.gid === CONTACTS) return contactsView();       // your contacts (gui#209)
   if (S.gid === YOU) return youView();
