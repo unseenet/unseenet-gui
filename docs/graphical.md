@@ -260,6 +260,33 @@ has.
 
 In an emergency, contact the police. Nobody on Unseenet can see who anyone is.
 
+## Councils
+
+Some of the network's shared things - the names, the node list, the list of top-level
+hierarchies, where releases are fetched from - are kept by **councils**: groups of
+members whose replicas follow public rules that anybody can check. Their own groups
+carry data for those replicas and are not in your group list. **Councils** under your groups (also on the **You** tab on a phone) shows
+them in plain words instead:
+
+- **what the council keeps**, how many members it has, and whether it is still in its
+  founding period, when the project that founded it may run every seat;
+- **Open now**: what the council proposes to change, why, and how many objections
+  would extend or stop it. Anybody whose key is ripened to the council's level may
+  **object**; an objection and its reason are public;
+- **Decided** and **What happened**: past hearings, and the council's log, each entry
+  once;
+- **Is it working?**: what the members measured, for a council that keeps lists;
+- **Wants to join**: shadows - servers that repeat the council's work in public to
+  become members - with any objections to them;
+- **Members**, and **Talk with the council**, an ordinary group anybody may write in.
+
+**Show raw** opens the council's own articles, so everything can be checked. Members
+can sponsor a shadow, sign a draft they were given (shown in plain words first) and
+step down; the founder can ask to admit a key. Stepping down and giving up the founding
+period cannot be undone, and you are asked first
+([UN-RFC 0054](https://unseenet.org/spec/un-rfc-0054/),
+[0061](https://unseenet.org/spec/un-rfc-0061/)).
+
 ## Recovery words and other devices
 
 - **Recovery words.** 24 words that bring your identity back on any device;

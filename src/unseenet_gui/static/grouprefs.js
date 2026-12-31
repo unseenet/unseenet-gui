@@ -53,7 +53,7 @@ async function goToGroup(ref) {
   try { found = (await api("GET", "/api/group-ref?ref=" + encodeURIComponent(ref))).groups.map(fromGroup); }
   catch (x) { toast(x.message); return; }
   if (!found.length) { toast(`No group called ${ref.slice(1).split("@")[0]} on your nodes.`); return; }
-  if (found[0].subscribed) { S.full = false; openGroup(found[0].id); return; }
+  if (found[0].subscribed || isCouncil(found[0].id)) { S.full = false; openGroup(found[0].id); return; }   // a council: read, not followed (gui#297)
   const several = found.length > 1;
   S.dialog = { focus: "[data-k='follow:0']", render: () => dialogShell({ label: ref },
     h("div", { class: "dh" }, h("h2", {}, several ? `Groups called ${ref.slice(1)}` : `Follow ${found[0].label}?`),

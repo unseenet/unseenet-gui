@@ -46,6 +46,7 @@ function connectEvents() {
       updateProgress(e.text);
     } else if (type === "groups-changed" || type === "refreshed" || type === "inbox-ready") {
       if (type !== "groups-changed") notifySoon();             // #126 (notify.js)
+      if (type === "refreshed") loadCouncils();                 // at most every 10 min (gui#297)
       if (type === "refreshed") {
         const was = S.state.connected;
         S.state.connected = !e.error; redrawNodeLink();
