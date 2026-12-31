@@ -9,6 +9,15 @@ principles as [unseenet](https://github.com/unseenet/unseenet/blob/main/docs/dev
 
 ### Added
 
+- **Announced nodes and a group's coverage** (unseenet/unseenet#863, UN-RFC 0055). *Your nodes*
+  lists the nodes that announced themselves, each with its own name (marked as its own
+  claim), what it says it carries and whether it was checked; *Check* asks it, and only a
+  checked node can be added. A node's details say what it carries in its own words. A group
+  none of your nodes carries says so in its head, with how many announced nodes carry it,
+  and *About this group* says the same. When the core moves you to another node because
+  yours stopped answering, the client says which one, by name. The sentences are the
+  core's (unseenet 0.8); with an older core the new parts stay empty.
+
 - **Councils, in people's words** (#297, unseenet/unseenet#928). The councils that keep the
   network's names and lists are under your groups as *Councils*, with the open hearings
   counted, now that their own groups have left the group tree. A council's page says what

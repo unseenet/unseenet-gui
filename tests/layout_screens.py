@@ -22,7 +22,7 @@ PRELUDE = """window.G = (name) => { const g = allGroups().find(g => g.label === 
 VIEWS = {
     "groups": "S.pane='groups'; S.gid=null; render()",
     "threads": "openGroup(G('unseenet'))",
-    "thread-open": "openGroup(G('unseenet')).then(()=>{const r=document.querySelector('.prow:not(.head)'); r&&r.click();})",
+    "thread-open": "await openGroup(G('unseenet')).then(()=>{const r=document.querySelector('.prow:not(.head)'); r&&r.click();})",
     "chat": "openGroup(G('dk.snak.chat'))",
     "closed-chat": "openGroup(G('operators'))",
     "channel": "openGroup(G('dev.news'))",
@@ -63,15 +63,15 @@ DIALOGS = {
     "ignored": "openIgnored()",
     "names": "openNames()",
     "state-where": "openStateWhere()",
-    # in a group
-    "info": "openGroup(G('unseenet')).then(()=>openInfo())",
-    "compose-post": "openGroup(G('unseenet')).then(()=>openCompose())",
-    "edit-group": "openGroup(G('unseenet')).then(()=>openEditGroup())",
-    "roles": "openGroup(G('unseenet')).then(()=>openRoles())",
-    "invite": "openGroup(G('operators')).then(()=>openInvite())",
-    "group-emoji": "openGroup(G('unseenet')).then(()=>openGroupEmoji())",
-    "moderation": "openGroup(G('unseenet')).then(()=>openModeration())",
-    "pins": "openGroup(G('unseenet')).then(()=>openPinList())",
+    # in a group: awaited, so the check never runs before the group and its dialog are there
+    "info": "await openGroup(G('unseenet')).then(()=>openInfo())",
+    "compose-post": "await openGroup(G('unseenet')).then(()=>openCompose())",
+    "edit-group": "await openGroup(G('unseenet')).then(()=>openEditGroup())",
+    "roles": "await openGroup(G('unseenet')).then(()=>openRoles())",
+    "invite": "await openGroup(G('operators')).then(()=>openInvite())",
+    "group-emoji": "await openGroup(G('unseenet')).then(()=>openGroupEmoji())",
+    "moderation": "await openGroup(G('unseenet')).then(()=>openModeration())",
+    "pins": "await openGroup(G('unseenet')).then(()=>openPinList())",
 }
 
 

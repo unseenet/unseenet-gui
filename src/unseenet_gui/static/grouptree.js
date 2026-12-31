@@ -408,6 +408,10 @@ function mainArea() {
     h("div", { class: "t" },
       h("div", { class: "row" }, h("h1", { text: box ? boxLabel(box) : g.label }), chips),
       box ? h("p", { class: "box-servers", text: boxServersLine(box) }) : g.title ? h("p", { text: g.title }) : null,
+      // none of your nodes carries it (unseenet#863): said, with who does
+      g.listed === false && g.type && g.type !== "inbox" && g.type !== "contact" ? h("p", { class: "hint warn-line", "data-k": "not-carried",
+        text: "None of your nodes carries this group. " + ((g.coverage && g.coverage.text) || "") +
+          (g.coverage && g.coverage.nodes ? " Add one of them under Your nodes." : "") }) : null,
       g.files && g.node_files === false ? h("p", { class: "hint warn-line",
         text: "This group takes pictures and files, but your node does not carry them - they will not show here. Another node may." }) : null,
       // read without following (unseenet#506): say so, and offer to follow here

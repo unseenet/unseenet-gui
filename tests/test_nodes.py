@@ -21,6 +21,7 @@ TOKEN = "t" * 43
 ONE = "f6vnchi5p7ll4yn6yot6cz4ohzuxy3uhc3kztafuwn3zlyoup6tn64qd.onion"
 TWO = "ze4aqpjfyteij4tqaaztyujoj7wsjgbv4cliexljckdfp5eomkshfead.onion"
 THREE = "abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh.onion"
+FOUR = "kvistenkvistenkvistenkvistenkvistenkvistenkvistenkviste.onion"
 
 
 def entry(address, name, source, label, default=False, groups=0, description=""):
@@ -37,6 +38,8 @@ class NodesAPI:
         self.known = [entry(THREE, "unseenet-node3", "known", "unseenet-node3", description="Project node 3")]
         self.changes = []
         self.connected = True
+        self.checked = None                      # the announced node, until checked (#863)
+        self.asked = []
         self.ws = None
 
     def state(self):
@@ -69,8 +72,10 @@ class NodesAPI:
             self.changes.append(body)
             moved = []
             if body["action"] == "add":
-                k = next(n for n in self.known if n["address"] == body["address"])
-                self.known.remove(k)
+                k = next((n for n in self.known if n["address"] == body["address"]), None) or \
+                    entry(body["address"], "kvisten", "self", "kvisten (unlisted)")
+                if k in self.known:
+                    self.known.remove(k)
                 self.nodes.append(k)
             elif body["action"] == "default":
                 n = next(n for n in self.nodes if n["address"] == body["address"])
@@ -83,13 +88,24 @@ class NodesAPI:
                 self.nodes = [n for n in self.nodes if n["address"] != body["address"]]
                 moved = ["alt.x@ab"]
             data = {"nodes": self.nodes, "known": self.known, "moved": moved}
+        elif path == "/api/nodes/announced":
+            self.asked.append(dict(request.query))
+            if request.query.get("check"):
+                self.checked = True
+            data = {"nodes": [{"key": "ed25519:kvisten", "address": FOUR, "name": "kvisten", "date": "2026-12-30T10:00:00Z",
+                               "carries": {"groups": ["alt.*"]}, "checked": self.checked,
+                               "carries_text": "alt.*; no pictures or files.",
+                               "checked_text": "Checked: the node at that address has the key it announced." if self.checked
+                               else "Not checked yet: check it before you use it.",
+                               "yours": any(n["address"] == FOUR for n in self.nodes)}]}
         elif path == "/api/nodes":
             nodes = [dict(n) for n in self.nodes]
             if request.query.get("info"):
                 for n in nodes:
                     up = n["address"] != TWO
                     n["reachable"], n["info"] = up, ({"name": n["name"], "software": "unseenet 0.5.0",
-                                                     "policy": {"retention_days": 90}, "carries": 42} if up else None)
+                                                     "policy": {"retention_days": 90}, "carries": 42,
+                                                     "carried_text": "Every group; pictures and files too."} if up else None)
             data = {"nodes": nodes, "known": self.known}
         else:
             data = {}
@@ -152,6 +168,7 @@ async def test_your_nodes_by_name_with_their_addresses(page_api):
     await expect(first).to_contain_text("unseenet 0.5.0")
     await expect(first).to_contain_text("90 days")
     await expect(first).to_contain_text("42 groups")                 # what it carries (#153)
+    await expect(first).to_contain_text("Every group; pictures and files too.")   # its word (#863)
 
 
 async def test_add_make_default_and_remove(page_api):
@@ -203,3 +220,38 @@ async def test_the_box_says_how_the_default_node_is_not_what_the_status_line_sai
     assert "timed out" in await link.get_attribute("title")
     await api.ws.send_json({"event": "node-state", "address": ONE, "up": True, "error": None})
     await expect(link).to_have_text("Tor · unseenet-node1")
+
+
+async def test_an_announced_node_is_checked_before_it_is_added(page_api):
+    """unseenet#863: nodes that announced themselves, in their own words; Add only once
+    checked, and then it is one of yours."""
+    page, api = page_api
+    await page.locator("[data-k='node-link']").click()
+    dialog = page.get_by_role("dialog", name="Your nodes")
+    row = dialog.locator("[data-k='announced:ed25519:kvisten']")
+    await expect(row).to_contain_text("kvisten")
+    await expect(row).to_contain_text("its own name")
+    await expect(row).to_contain_text("alt.*; no pictures or files.")
+    await expect(row).to_contain_text("Not checked yet")
+    await expect(row.locator("[data-k='add-announced:ed25519:kvisten']")).to_have_count(0)
+    await row.locator("[data-k='check:ed25519:kvisten']").click()
+    await expect(row).to_contain_text("Checked: the node at that address")
+    assert api.asked[-1] == {"check": "ed25519:kvisten"}
+    await row.locator("[data-k='add-announced:ed25519:kvisten']").click()
+    assert api.changes[-1] == {"action": "add", "address": FOUR}
+    await expect(row).to_contain_text("one of your nodes")
+    await dialog.locator("[data-k='announced-refresh']").click()
+    await expect(row).to_be_visible()
+    assert {"refresh": "1"} in api.asked
+
+
+async def test_the_client_says_which_node_it_uses_now(page_api):
+    """unseenet#863: when the core falls back to another node, it is said plainly."""
+    page, api = page_api
+    for _ in range(50):
+        if api.ws is not None:
+            break
+        await page.wait_for_timeout(100)
+    await api.ws.send_json({"event": "default-node-changed", "address": THREE, "previous": ONE, "reason": "fallback",
+                            "text": "unseenet-node1 does not answer - you now use unseenet-node3"})
+    await expect(page.locator(".toast")).to_contain_text("you now use unseenet-node3")
