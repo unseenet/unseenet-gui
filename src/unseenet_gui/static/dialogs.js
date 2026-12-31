@@ -83,7 +83,10 @@ function openInfo() {
         (g.languages || []).length ? [h("dt", { text: "Languages" }),        // UN-RFC 0052 5a
           h("dd", { text: g.languages.join(", ") + (g.languages.length > 1 ? " (" + g.languages[0] + " first)" : "") })] : null,
         (g.tags || []).length ? [h("dt", { text: "Tags" }), h("dd", { text: g.tags.join(", ") })] : null,
-        g.address ? [h("dt", { text: "Address" }), h("dd", { class: "mono", text: g.address })] : null),
+        g.address ? [h("dt", { text: "Address" }), h("dd", { class: "mono", text: g.address })] : null,
+        // how many announced nodes say they carry it (UN-RFC 0055 section 7, unseenet#863)
+        g.coverage && g.coverage.text ? [h("dt", { text: "Carried" }), h("dd", { "data-k": "coverage",
+          text: (g.listed === false ? "Not by your nodes. " : "") + g.coverage.text })] : null),
       // the group's charter (UN-RFC 0014): what it asks of you - not your own rules
       g.charter ? [h("h3", { style: "margin:4px 0 0;font-size:14px", text: "Charter" }),
         g.charter_markdown ? h("div", { class: "md charter" }, renderTree(g.charter_tree || []))

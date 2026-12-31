@@ -19,6 +19,14 @@ function nodeSource(n) {
 // first.
 function openNodes() {
   let list = null, err = "", info = {}, asked = false, busy = false, open = null, adding = "";
+  let announced = null, looking = false;               // nodes that announced themselves (unseenet#863)
+  const loadAnnounced = async (q = "") => {
+    looking = true; if (S.dialog && S.dialog.nodes) render();
+    try { announced = (await api("GET", "/api/nodes/announced" + q)).nodes; }
+    catch (e) { announced = announced || []; if (e.status !== 404) toast(e.message); }
+    looking = false;
+    if (S.dialog && S.dialog.nodes) render();
+  };
   const load = async (withInfo) => {
     try {
       const r = await api("GET", "/api/nodes" + (withInfo ? "?info=1" : ""));
@@ -36,6 +44,7 @@ function openNodes() {
       if (done) toast(done(r));
       await loadState(); await loadSidebar();
       load(true);                                    // ask the new one too
+      if (announced !== null) loadAnnounced();       // "one of your nodes" now
     } catch (e) { toast(e.message); }
     busy = false;
     if (S.dialog && S.dialog.nodes) render();
@@ -62,6 +71,7 @@ function openNodes() {
       i.description ? h("p", { style: "margin:0 0 6px", text: i.description }) : null,
       h("dl", { class: "kv" },
         row("Carries", i.carries === undefined ? null : `${i.carries} ${i.carries === 1 ? "group" : "groups"}`),
+        row("Says it carries", i.carried_text),           // its own word (UN-RFC 0055 3.1, unseenet#863)
         row("Its own name", i.name), row("Software", i.software), row("Node key", i.node_key),
         row("Operator", i.operator), row("Contact", i.contact),
         row("New groups", p.new_groups), row("Keeps posts", p.retention_days ? p.retention_days + " days" : null),
@@ -100,17 +110,41 @@ function openNodes() {
       h("input", { id: "naddr", class: "field mono", "data-k": "naddr", placeholder: "or an address: xyz….onion or host:port", value: adding,
         oninput: (e) => { adding = e.target.value; } }),
       h("button", { class: "btn", type: "submit", disabled: busy }, "Add")));
+  // Announced nodes (UN-RFC 0055 section 5): each in its own words, checked before it is
+  // offered - a node that is not the one that announced itself is never added.
+  const announcedPart = () => announced === null ? null : h("div", { class: "node-add announced" },
+    h("h3", { text: "Nodes that announced themselves" }),
+    h("p", { class: "hint", style: "margin:0", text: "Nodes say themselves who they are and what they carry. Their names are their own claim: check one before you use it." }),
+    announced.length ? announced.map(a => h("div", { class: "node-row announced-row", "data-k": "announced:" + a.key },
+      h("div", { class: "node-head" },
+        h("span", { class: "nm" }, h("strong", { text: a.name || shortNode(a.address) }), " ",
+          h("span", { class: "chip warn", title: "The node's own name: anyone can give a node any name", text: "its own name" })),
+        h("span", { class: "state " + (a.checked === true ? "ok" : a.checked === false ? "bad" : ""), text:
+          a.checked === true ? "checked" : a.checked === false ? "wrong key" : "not checked" })),
+      h("div", { class: "hint", text: a.carries_text }),
+      h("div", { class: "hint" + (a.checked === false ? " warn-line" : ""), text: a.checked_text }),
+      h("div", { class: "node-addr" }, h("code", { class: "mono", text: a.address })),
+      h("div", { class: "btns" },
+        a.checked === true ? null : h("button", { class: "btn small", disabled: looking, "data-k": "check:" + a.key,
+          onclick: () => loadAnnounced("?check=" + encodeURIComponent(a.key)) }, "Check"),
+        a.checked === true && !a.yours ? h("button", { class: "btn small primary", disabled: busy, "data-k": "add-announced:" + a.key,
+          onclick: () => change("add", a.address, () => `Added ${a.name || shortNode(a.address)}.`) }, "Add") : null,
+        a.yours ? h("span", { class: "muted", text: "one of your nodes" }) : null))) :
+      h("p", { class: "muted", text: "None known yet." }),
+    h("button", { class: "btn small", disabled: looking, "data-k": "announced-refresh", onclick: () => loadAnnounced("?refresh=1") },
+      looking ? "Looking …" : "Look again"));
   const dialog = { nodes: true, render: () => dialogShell({ label: "Your nodes", wide: true },
     h("div", { class: "dh" }, h("h2", { text: "Your nodes" }), h("button", { class: "btn icon", "aria-label": "Close", onclick: closeDialog }, svg(ICON.x))),
     h("div", { class: "db", "data-scroll": "nodes" },
       h("p", { class: "hint", style: "margin:0", text: "You are the same on every node - your key lives in your vault. Each group is read from one node; new groups and your inbox go to the default node (♦)." }),
       err ? h("p", { class: "error", text: err }) : null,
       list === null && !err ? h("p", { class: "muted", text: "Loading …" }) : null,
-      list ? [list.nodes.map(nodeRow), addPart()] : null),
+      list ? [list.nodes.map(nodeRow), addPart(), announcedPart()] : null),
     h("div", { class: "df" }, h("span", { text: list ? `${list.nodes.length} ${list.nodes.length === 1 ? "node" : "nodes"}` : "" }), h("span", { text: "Esc close" }))) };
   S.dialog = dialog;
   render();
   load(false).then(() => load(true));            // the list at once, what the nodes say after
+  loadAnnounced();                                 // what this client knows of announced nodes
 }
 
 // A form in a dialog. Built once and kept on screen while the page behind it redraws

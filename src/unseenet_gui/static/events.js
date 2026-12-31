@@ -42,6 +42,10 @@ function connectEvents() {
       try { await loadState(); } catch (_) { }
       const st = document.querySelector(".statusbar");
       if (st && !S.dialog) st.replaceWith(statusbar());
+    } else if (type === "default-node-changed") {        // said plainly, by name (unseenet#863)
+      toast(e.text || "Unseenet uses another node now.");
+      try { await loadState(); } catch (_) { }
+      sidebarSoon();
     } else if (type === "x-gui-update") {
       updateProgress(e.text);
     } else if (type === "groups-changed" || type === "refreshed" || type === "inbox-ready") {
